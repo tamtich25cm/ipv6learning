@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Giáo trình IPv6 toàn diện bằng tiếng Việt, từ cơ bản đến nâng cao, có lab, lệnh cấu hình và bài kiểm tra.">
+<title>IPv6 Toàn Diện - Từ Cơ Bản Đến Nâng Cao</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--text:#172033;--muted:#5f6b7a;--line:#dfe5ec;
+  --accent:#3157d5;--accent2:#0f8b8d;--warn:#aa6500;--danger:#b42318;--ok:#177245;
+  --code:#101827;--codeText:#e7edf7;--shadow:0 8px 30px rgba(18,38,63,.08);
+  --sidebar:310px;
+}
+[data-theme="dark"]{
+  --bg:#0e1420;--card:#151e2d;--text:#e8edf5;--muted:#aeb8c5;--line:#2a3547;
+  --accent:#82a6ff;--accent2:#5ed0c6;--warn:#ffc15a;--danger:#ff8b81;--ok:#67d59a;
+  --code:#080d16;--codeText:#eef4ff;--shadow:0 8px 30px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.65}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+header.hero{background:linear-gradient(135deg,#192a56,#3157d5 58%,#0f8b8d);color:white;padding:56px 32px 48px}
+.hero-inner{max-width:1280px;margin:auto}.eyebrow{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;opacity:.86}
+h1{font-size:clamp(2rem,4vw,3.6rem);line-height:1.08;margin:.35rem 0 .8rem}.subtitle{max-width:850px;font-size:1.1rem;opacity:.94}
+.hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.tag{padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.09);font-size:.86rem}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650}.btn:hover{background:rgba(255,255,255,.2)}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);max-width:1480px;margin:auto;gap:24px;padding:24px}
+aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);margin-bottom:12px}
+.toc-title{font-weight:800;margin-bottom:8px}.toc{list-style:none;padding:0;margin:0}.toc li{margin:3px 0}.toc a{display:block;padding:7px 9px;border-radius:8px;color:var(--text);font-size:.91rem}.toc a:hover{background:var(--bg);text-decoration:none}.toc small{color:var(--muted)}
+.progress-box{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}.progressbar{height:9px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--line)}.progressbar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}.progress-text{font-size:.85rem;color:var(--muted);margin-top:6px}
+main{min-width:0}.chapter{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:var(--shadow);scroll-margin-top:16px}
+.chapter.hidden{display:none}.chapter-head{display:flex;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}.chapter-num{min-width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:var(--accent);color:white;font-weight:800}.chapter h2{margin:0;font-size:1.65rem;line-height:1.2}.chapter .lead{color:var(--muted);margin:.45rem 0 0}.done-label{margin-left:auto;white-space:nowrap;font-size:.88rem;color:var(--muted);display:flex;gap:6px;align-items:center}.done-label input{transform:scale(1.2)}
+h3{margin-top:1.7rem;font-size:1.25rem} h4{margin-top:1.3rem} p{margin:.75rem 0}.muted{color:var(--muted)}
+.grid2,.grid3{display:grid;gap:14px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:color-mix(in srgb,var(--card) 92%,var(--bg))}.card h4{margin:.1rem 0 .5rem}.kpi{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.note,.warning,.danger,.tip{padding:13px 15px;border-left:5px solid;border-radius:9px;margin:14px 0;background:var(--bg)}.note{border-color:var(--accent)}.tip{border-color:var(--ok)}.warning{border-color:var(--warn)}.danger{border-color:var(--danger)}
+code{font-family:Consolas,Monaco,monospace;background:color-mix(in srgb,var(--bg) 78%,var(--line));padding:.12em .35em;border-radius:5px}pre{position:relative;background:var(--code);color:var(--codeText);padding:16px;border-radius:12px;overflow:auto;border:1px solid color-mix(in srgb,var(--code) 80%,white);line-height:1.5}pre code{background:transparent;padding:0;color:inherit}.copy{position:absolute;right:8px;top:8px;border:1px solid #536079;background:#1a2538;color:#fff;border-radius:7px;padding:5px 8px;font-size:.75rem;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.94rem}th,td{border:1px solid var(--line);padding:10px 11px;vertical-align:top}th{background:var(--bg);text-align:left}tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.diagram{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);overflow:auto}.diagram pre{margin:0;background:transparent;color:var(--text);border:0;padding:0;box-shadow:none}
+.quiz{border:1px dashed var(--line);padding:14px;border-radius:12px;margin:14px 0}.quiz label{display:block;margin:6px 0}.quiz-result{font-weight:750;margin-top:8px}.answer{display:none;margin-top:8px;padding:10px;border-radius:8px;background:var(--bg)}
+summary{cursor:pointer;font-weight:750;color:var(--accent)}details{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:10px 0}.lab{border-left:5px solid var(--accent2);padding-left:16px;margin:20px 0}.lab-title{font-size:1.12rem;font-weight:800}.steps{counter-reset:step;padding-left:0;list-style:none}.steps li{counter-increment:step;margin:12px 0;padding-left:40px;position:relative}.steps li:before{content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:.8rem}
+.pill{display:inline-block;border:1px solid var(--line);padding:2px 8px;border-radius:999px;font-size:.8rem;color:var(--muted);margin:2px}.kbd{font-family:Consolas,monospace;border:1px solid var(--line);background:var(--bg);padding:1px 6px;border-radius:5px}
+footer{max-width:1280px;margin:0 auto 36px;padding:0 24px;color:var(--muted);font-size:.9rem}.ref-list li{margin:6px 0}.print-only{display:none}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.layout aside{position:relative;top:0;max-height:none}.grid2,.grid3{grid-template-columns:1fr}.done-label{margin-left:0}.chapter-head{flex-wrap:wrap}}
+@media print{body{background:white;color:black}.hero{padding:24px!important;background:white!important;color:black!important;border-bottom:2px solid #222}.toolbar,aside,.copy,.done-label{display:none!important}.layout{display:block;max-width:none;padding:0}.chapter{box-shadow:none;border:0;border-bottom:1px solid #aaa;border-radius:0;break-inside:avoid;padding:18px 0}.print-only{display:block}a{color:black;text-decoration:none}pre{white-space:pre-wrap;word-break:break-word}.chapter.hidden{display:block!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Giáo trình tự học mạng máy tính</div>
+    <h1>IPv6 Toàn Diện</h1>
+    <div class="subtitle">Từ cách đọc địa chỉ 128-bit đến Neighbor Discovery, SLAAC, DHCPv6, routing, bảo mật, chuyển đổi IPv4/IPv6, xử lý sự cố và thiết kế IPv6 cho doanh nghiệp.</div>
+    <div class="hero-tags"><span class="tag">Cơ bản → Nâng cao</span><span class="tag">Học offline</span><span class="tag">Windows + Linux + Cisco</span><span class="tag">Lab thực hành</span><span class="tag">Quiz tự kiểm tra</span></div>
+    <div class="toolbar"><button class="btn" onclick="toggleTheme()">☾ / ☀ Đổi giao diện</button><button class="btn" onclick="window.print()">🖨 In / Xuất PDF</button><button class="btn" onclick="resetProgress()">↺ Xóa tiến độ học</button></div>
+  </div>
+</header>
+<div class="layout">
+<aside>
+  <input id="search" class="search" type="search" placeholder="Tìm: SLAAC, /64, NDP, NAT64..." oninput="filterChapters()">
+  <div class="toc-title">Mục lục</div>
+  <ul class="toc">
+    <li><a href="#c0">0. Cách học tài liệu này</a></li>
+    <li><a href="#c1">1. IPv6 là gì? Vì sao cần IPv6?</a></li>
+    <li><a href="#c2">2. Cấu trúc & cách viết địa chỉ</a></li>
+    <li><a href="#c3">3. Các loại địa chỉ IPv6</a></li>
+    <li><a href="#c4">4. Subnetting & quy hoạch prefix</a></li>
+    <li><a href="#c5">5. IPv6 Packet Header</a></li>
+    <li><a href="#c6">6. ICMPv6 & Path MTU</a></li>
+    <li><a href="#c7">7. Neighbor Discovery & DAD</a></li>
+    <li><a href="#c8">8. SLAAC, RA, DHCPv6 & DNS</a></li>
+    <li><a href="#c9">9. Routing IPv6</a></li>
+    <li><a href="#c10">10. DNS & ứng dụng Dual-Stack</a></li>
+    <li><a href="#c11">11. Chuyển đổi IPv4 ↔ IPv6</a></li>
+    <li><a href="#c12">12. Bảo mật IPv6</a></li>
+    <li><a href="#c13">13. Cấu hình Windows/Linux/Cisco</a></li>
+    <li><a href="#c14">14. Troubleshooting có phương pháp</a></li>
+    <li><a href="#c15">15. Thiết kế IPv6 doanh nghiệp</a></li>
+    <li><a href="#c16">16. Bộ LAB thực hành</a></li>
+    <li><a href="#c17">17. Quiz tổng hợp</a></li>
+    <li><a href="#c18">18. Cheat Sheet</a></li>
+    <li><a href="#refs">19. RFC & tài liệu chuẩn</a></li>
+  </ul>
+  <div class="progress-box"><strong>Tiến độ học</strong><div class="progressbar"><div id="progress"></div></div><div class="progress-text" id="progressText">0/19 chương hoàn thành</div></div>
+</aside>
+<main>
+<section id="c0" class="chapter" data-title="Cách học lộ trình mục tiêu">
+  <div class="chapter-head"><div class="chapter-num">0</div><div><h2>Cách học tài liệu này</h2><p class="lead">Lộ trình được thiết kế để người mới không bị “ngợp”, nhưng vẫn đủ chiều sâu cho quản trị mạng doanh nghiệp.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c0"> Đã học</label></div>
+  <div class="grid3">
+    <div class="card"><div class="kpi">GĐ 1</div><h4>Nền tảng</h4><p>Chương 1–4: địa chỉ, prefix, loại địa chỉ và subnetting.</p></div>
+    <div class="card"><div class="kpi">GĐ 2</div><h4>Cơ chế hoạt động</h4><p>Chương 5–10: packet, ICMPv6, NDP, SLAAC, DHCPv6, routing và DNS.</p></div>
+    <div class="card"><div class="kpi">GĐ 3</div><h4>Triển khai thật</h4><p>Chương 11–18: transition, security, cấu hình, troubleshooting, enterprise design và labs.</p></div>
+  </div>
+  <h3>Điều nên biết trước</h3>
+  <p>Bạn chỉ cần nắm khái niệm cơ bản về IPv4: địa chỉ IP, subnet mask/prefix, default gateway, DNS, routing và VLAN. Nếu chưa chắc subnetting IPv4 cũng không sao; phần IPv6 sẽ xây lại từ đầu.</p>
+  <div class="tip"><strong>Mẹo học:</strong> đừng cố “đổi IPv6 thành số thập phân”. Hãy nhìn IPv6 theo <strong>hexadecimal + prefix</strong>. Sau vài chương, việc đọc <code>2001:db8:1200:30::15/64</code> sẽ tự nhiên như IPv4.</div>
+  <h3>Môi trường lab gợi ý</h3>
+  <ul><li>2–3 VM Linux hoặc Windows; hoặc WSL để làm lệnh host.</li><li>Cisco Packet Tracer/GNS3/EVE-NG/CML nếu muốn luyện router/switch.</li><li>Wireshark để quan sát ICMPv6, NDP, RA, DHCPv6.</li></ul>
+</section>
+
+<section id="c1" class="chapter" data-title="IPv6 là gì lý do IPv4 cạn địa chỉ NAT end-to-end">
+  <div class="chapter-head"><div class="chapter-num">1</div><div><h2>IPv6 là gì? Vì sao cần IPv6?</h2><p class="lead">Hiểu mục tiêu thiết kế trước khi học cú pháp.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c1"> Đã học</label></div>
+  <h3>1.1 IPv6 giải quyết vấn đề gì?</h3>
+  <p>IPv4 dùng địa chỉ 32 bit, tương đương khoảng 4,29 tỷ giá trị lý thuyết. IPv6 dùng địa chỉ <strong>128 bit</strong>, tạo không gian địa chỉ cực lớn và cho phép thiết kế mạng theo hướng mỗi mạng con có prefix rộng, ít phụ thuộc vào NAT.</p>
+  <table><thead><tr><th>Thuộc tính</th><th>IPv4</th><th>IPv6</th></tr></thead><tbody>
+    <tr><td>Độ dài địa chỉ</td><td>32 bit</td><td>128 bit</td></tr><tr><td>Ví dụ</td><td>192.0.2.10</td><td>2001:db8:10::10</td></tr>
+    <tr><td>Header cơ bản</td><td>Thay đổi, thường 20 byte</td><td>Cố định 40 byte</td></tr><tr><td>Broadcast</td><td>Có</td><td>Không; dùng multicast/anycast</td></tr>
+    <tr><td>ARP</td><td>ARP</td><td>Neighbor Discovery dùng ICMPv6</td></tr><tr><td>Tự cấu hình</td><td>DHCP/manual/APIPA</td><td>Link-local + SLAAC và/hoặc DHCPv6</td></tr>
+    <tr><td>Router fragmentation</td><td>Có thể</td><td>Router không fragment; nguồn xử lý fragmentation</td></tr>
+  </tbody></table>
+  <h3>1.2 Điều IPv6 <em>không</em> có nghĩa</h3>
+  <div class="grid2"><div class="card"><h4>Không tự động “an toàn hơn”</h4><p>Địa chỉ lớn không thay thế firewall, ACL, segmentation, hardening hay giám sát.</p></div><div class="card"><h4>Không đồng nghĩa phải bỏ IPv4 ngay</h4><p>Thực tế phổ biến là dual-stack trong giai đoạn chuyển đổi, sau đó có thể tiến tới IPv6-only ở các vùng phù hợp.</p></div></div>
+  <h3>1.3 Tư duy quan trọng</h3>
+  <ul><li><strong>Prefix-first:</strong> thiết kế mạng theo prefix, không theo “dải IP nhỏ” kiểu tiết kiệm IPv4.</li><li><strong>/64 là chuẩn LAN phổ biến:</strong> rất nhiều cơ chế IPv6 giả định 64 bit interface identifier.</li><li><strong>ICMPv6 là thành phần cốt lõi:</strong> chặn toàn bộ ICMPv6 có thể làm hỏng NDP và Path MTU Discovery.</li><li><strong>NAT không còn là trung tâm:</strong> dùng firewall stateful để kiểm soát truy cập thay vì coi NAT là lớp bảo mật.</li></ul>
+</section>
+
+<section id="c2" class="chapter" data-title="cấu trúc địa chỉ hexadecimal nén dấu hai chấm prefix /64">
+  <div class="chapter-head"><div class="chapter-num">2</div><div><h2>Cấu trúc & cách viết địa chỉ IPv6</h2><p class="lead">Đọc, rút gọn và mở rộng địa chỉ IPv6 chính xác.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c2"> Đã học</label></div>
+  <h3>2.1 Tám nhóm hexadecimal</h3>
+  <p>Một địa chỉ IPv6 đầy đủ có 8 nhóm, mỗi nhóm 16 bit, viết bằng 4 ký tự hexadecimal:</p>
+  <pre><code>2001:0db8:0000:0000:0212:4b00:12ab:34cd
+ |    |    |    |    |    |    |    |
+16b  16b  16b  16b  16b  16b  16b  16b  = 128 bit</code></pre>
+  <h3>2.2 Hai quy tắc rút gọn</h3>
+  <ol><li>Bỏ các số <code>0</code> ở đầu mỗi nhóm: <code>0db8 → db8</code>, <code>0000 → 0</code>.</li><li>Một chuỗi liên tiếp toàn nhóm 0 có thể thay bằng <code>::</code>, nhưng <strong>chỉ dùng :: một lần</strong> trong một địa chỉ.</li></ol>
+  <table><thead><tr><th>Dạng</th><th>Địa chỉ</th></tr></thead><tbody><tr><td>Đầy đủ</td><td><code>2001:0db8:0000:0000:0000:0000:0000:0010</code></td></tr><tr><td>Bỏ số 0 đầu nhóm</td><td><code>2001:db8:0:0:0:0:0:10</code></td></tr><tr><td>Rút gọn</td><td><code>2001:db8::10</code></td></tr></tbody></table>
+  <div class="warning"><strong>Lưu ý:</strong> <code>2001:db8:0:1::1</code> và <code>2001:db8::1:1</code> không giống nhau. Khi mở rộng <code>::</code>, hãy đếm đủ tổng cộng 8 nhóm.</div>
+  <h3>2.3 Prefix length</h3>
+  <p>IPv6 dùng CIDR giống IPv4. <code>/64</code> nghĩa là 64 bit đầu là phần mạng, 64 bit sau là phần interface.</p>
+  <div class="diagram"><pre>2001:db8:1234:0056:abcd:ef12:3456:7890/64
+└────────── 64 bit prefix ──────────┘└──── 64 bit interface ID ────┘
+2001:db8:1234:56::/64  = mạng
+2001:db8:1234:56::1    = một địa chỉ trong mạng đó</pre></div>
+  <h3>2.4 Bài tập nhanh</h3>
+  <details><summary>Mở rộng 2001:db8:1::25 thành 8 nhóm</summary><p><code>2001:0db8:0001:0000:0000:0000:0000:0025</code></p></details>
+  <details><summary>Rút gọn fe80:0000:0000:0000:0000:0000:0000:0001</summary><p><code>fe80::1</code></p></details>
+  <details><summary>Với 2001:db8:aa:10:1234::5/64, prefix mạng là gì?</summary><p><code>2001:db8:aa:10::/64</code>.</p></details>
+</section>
+
+<section id="c3" class="chapter" data-title="loại địa chỉ global unicast link-local ULA multicast anycast loopback unspecified documentation">
+  <div class="chapter-head"><div class="chapter-num">3</div><div><h2>Các loại địa chỉ IPv6</h2><p class="lead">Nhìn prefix để đoán ngay phạm vi và mục đích sử dụng.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c3"> Đã học</label></div>
+  <table><thead><tr><th>Loại</th><th>Prefix tiêu biểu</th><th>Ý nghĩa</th></tr></thead><tbody>
+    <tr><td>Global Unicast (GUA)</td><td><code>2000::/3</code></td><td>Địa chỉ định tuyến toàn cầu.</td></tr>
+    <tr><td>Link-Local</td><td><code>fe80::/10</code></td><td>Chỉ có ý nghĩa trên local link; không được route qua router.</td></tr>
+    <tr><td>Unique Local (ULA)</td><td><code>fc00::/7</code>; thực tế locally assigned thường <code>fd00::/8</code></td><td>Không gian private-like cho nội bộ, nhưng không phải bản sao hoàn toàn của RFC1918.</td></tr>
+    <tr><td>Multicast</td><td><code>ff00::/8</code></td><td>Một nguồn gửi tới một nhóm đích.</td></tr>
+    <tr><td>Loopback</td><td><code>::1/128</code></td><td>Chính host hiện tại.</td></tr>
+    <tr><td>Unspecified</td><td><code>::/128</code></td><td>“Chưa có địa chỉ”, tương tự 0.0.0.0 trong một số ngữ cảnh.</td></tr>
+    <tr><td>Documentation</td><td><code>2001:db8::/32</code></td><td>Dùng trong tài liệu/lab, không dùng làm địa chỉ Internet thật.</td></tr>
+  </tbody></table>
+  <h3>3.1 Link-local là bắt buộc phải hiểu</h3>
+  <p>Một interface IPv6 thường có link-local ngay cả khi chưa có GUA. Router advertisements, Neighbor Discovery và nhiều giao thức routing dùng link-local để trao đổi trên cùng liên kết.</p>
+  <pre><code># Linux
+ip -6 addr show
+
+# Windows PowerShell
+Get-NetIPAddress -AddressFamily IPv6</code></pre>
+  <p>Khi cùng một link-local xuất hiện trên nhiều interface, hệ điều hành cần <strong>zone/interface ID</strong>, ví dụ <code>ping fe80::1%eth0</code> hoặc trên Windows có thể thấy dạng <code>fe80::1%12</code>.</p>
+  <h3>3.2 Multicast thường gặp</h3>
+  <table><thead><tr><th>Địa chỉ</th><th>Nhóm</th></tr></thead><tbody><tr><td><code>ff02::1</code></td><td>All nodes trên link</td></tr><tr><td><code>ff02::2</code></td><td>All routers trên link</td></tr><tr><td><code>ff02::1:ff00:0/104</code></td><td>Solicited-node multicast, dùng bởi NDP</td></tr></tbody></table>
+  <h3>3.3 Anycast</h3><p>Anycast không có “dải riêng”. Một địa chỉ unicast được cấu hình ở nhiều node; routing đưa client tới instance gần/thuận lợi nhất theo topology. DNS/CDN và dịch vụ phân tán thường dùng mô hình này.</p>
+  <div class="note"><strong>Không có broadcast trong IPv6.</strong> Nhiều tác vụ từng dùng broadcast trong IPv4 được thay bằng multicast có phạm vi rõ ràng.</div>
+</section>
+
+<section id="c4" class="chapter" data-title="subnetting prefix allocation /48 /56 /64 /127 /128 enterprise plan">
+  <div class="chapter-head"><div class="chapter-num">4</div><div><h2>Subnetting & quy hoạch prefix</h2><p class="lead">IPv6 subnetting dễ hơn khi chia theo nibble (4 bit) và phân cấp.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c4"> Đã học</label></div>
+  <h3>4.1 Quy tắc thực tế</h3>
+  <ul><li><strong>/64:</strong> kích thước tiêu chuẩn cho hầu hết LAN/VLAN và cần cho SLAAC truyền thống.</li><li><strong>/127:</strong> thường dùng trên point-to-point router link theo thực hành chuẩn hóa.</li><li><strong>/128:</strong> loopback/router ID/service address đơn lẻ.</li><li><strong>/48 hoặc /56:</strong> thường là khối để một site/tổ chức chia thành nhiều /64; kích thước thực tế phụ thuộc ISP/RIR và nhu cầu.</li></ul>
+  <div class="warning">Đừng “tiết kiệm IPv6” bằng cách cho LAN /120, /124... chỉ vì quen IPv4. Một số cơ chế và phần mềm giả định subnet /64. Ngoại lệ như point-to-point /127 là có chủ đích.</div>
+  <h3>4.2 Chia một /48 thành /64</h3>
+  <div class="diagram"><pre>Khối site: 2001:db8:1200::/48
+                         ↓ 16 bit subnet ID
+VLAN 10: 2001:db8:1200:0010::/64
+VLAN 20: 2001:db8:1200:0020::/64
+VLAN 30: 2001:db8:1200:0030::/64
+Server : 2001:db8:1200:0100::/64
+Mgmt   : 2001:db8:1200:0200::/64</pre></div>
+  <p>Một /48 có <code>2^(64-48) = 65.536</code> subnet /64. Với /56 thì có <code>2^8 = 256</code> subnet /64.</p>
+  <h3>4.3 Đánh số có cấu trúc</h3>
+  <p>Ví dụ doanh nghiệp nhiều site có thể dành các nibble theo vùng/site/chức năng:</p>
+  <pre><code>2001:db8:ABCD:SSVV::/64
+              ||||
+              ||└└── VLAN/service code
+              └└──── Site code</code></pre>
+  <div class="tip">Thiết kế địa chỉ nên dễ <strong>route summarization</strong>. Đừng cấp subnet ngẫu nhiên khiến route table phình to và khó đọc.</div>
+  <h3>4.4 ULA đúng cách</h3>
+  <p>ULA thường dùng <code>fdxx:xxxx:xxxx::/48</code> với Global ID ngẫu nhiên, sau đó chia /64. Không nên dùng các prefix “đẹp” như <code>fd00:1::/48</code> ở nhiều tổ chức rồi sau này ghép mạng, vì dễ trùng.</p>
+</section>
+
+<section id="c5" class="chapter" data-title="IPv6 header 40 bytes traffic class flow label payload next header hop limit extension headers fragmentation">
+  <div class="chapter-head"><div class="chapter-num">5</div><div><h2>IPv6 Packet Header</h2><p class="lead">Header cơ bản gọn, cố định 40 byte; chức năng mở rộng được tách sang Extension Headers.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c5"> Đã học</label></div>
+  <table><thead><tr><th>Field</th><th>Kích thước</th><th>Chức năng</th></tr></thead><tbody>
+  <tr><td>Version</td><td>4 bit</td><td>Giá trị 6.</td></tr><tr><td>Traffic Class</td><td>8 bit</td><td>Phân loại/QoS, tương tự DSCP/ECN.</td></tr><tr><td>Flow Label</td><td>20 bit</td><td>Đánh dấu flow để xử lý nhất quán.</td></tr><tr><td>Payload Length</td><td>16 bit</td><td>Độ dài payload sau IPv6 base header.</td></tr><tr><td>Next Header</td><td>8 bit</td><td>Chỉ header/protocol tiếp theo: TCP, UDP, ICMPv6 hoặc extension header.</td></tr><tr><td>Hop Limit</td><td>8 bit</td><td>Giảm mỗi hop, thay vai trò TTL.</td></tr><tr><td>Source</td><td>128 bit</td><td>Địa chỉ nguồn.</td></tr><tr><td>Destination</td><td>128 bit</td><td>Địa chỉ đích.</td></tr></tbody></table>
+  <h3>5.1 Khác biệt đáng nhớ so với IPv4</h3>
+  <ul><li>Không có header checksum ở IPv6 base header.</li><li>Không có trường fragmentation trong base header.</li><li>Router IPv6 <strong>không fragment</strong> packet đang transit; nguồn phải điều chỉnh kích thước hoặc dùng Fragment header.</li><li>Options được xử lý qua extension headers.</li></ul>
+  <h3>5.2 Extension Headers</h3>
+  <p>Một số extension header thường thấy: Hop-by-Hop Options, Routing, Fragment, Destination Options, Authentication Header (AH), Encapsulating Security Payload (ESP).</p>
+  <div class="diagram"><pre>[IPv6 Base Header]
+       |
+       +-- Next Header = Routing Header
+                           |
+                           +-- Next Header = Fragment Header
+                                                  |
+                                                  +-- Next Header = TCP
+                                                                         |
+                                                                         +-- Data</pre></div>
+  <div class="note"><strong>Vận hành:</strong> firewall/IDS/IPS phải hiểu chain extension headers. Chính sách kiểu “chỉ nhìn header đầu tiên” có thể tạo blind spot.</div>
+</section>
+
+<section id="c6" class="chapter" data-title="ICMPv6 echo packet too big PMTUD path MTU neighbor discovery types 128 129">
+  <div class="chapter-head"><div class="chapter-num">6</div><div><h2>ICMPv6 & Path MTU Discovery</h2><p class="lead">Trong IPv6, ICMPv6 không chỉ để ping; nó là hạ tầng điều khiển thiết yếu.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c6"> Đã học</label></div>
+  <h3>6.1 Các message quan trọng</h3>
+  <table><thead><tr><th>Type</th><th>Tên</th><th>Vai trò</th></tr></thead><tbody>
+  <tr><td>1</td><td>Destination Unreachable</td><td>Không tới được đích.</td></tr><tr><td>2</td><td>Packet Too Big</td><td>Thiết yếu cho Path MTU Discovery.</td></tr><tr><td>3</td><td>Time Exceeded</td><td>Hop Limit về 0; traceroute dựa vào cơ chế này.</td></tr><tr><td>4</td><td>Parameter Problem</td><td>Lỗi header/field.</td></tr><tr><td>128 / 129</td><td>Echo Request / Reply</td><td>Ping.</td></tr><tr><td>133–137</td><td>RS/RA/NS/NA/Redirect</td><td>Neighbor Discovery.</td></tr></tbody></table>
+  <h3>6.2 Vì sao chặn ICMPv6 toàn bộ là sai?</h3>
+  <p>IPv6 dựa vào ICMPv6 cho Neighbor Discovery và báo <em>Packet Too Big</em>. Nếu firewall chặn indiscriminately, TCP có thể handshake được nhưng truyền dữ liệu lớn bị treo do PMTUD black hole.</p>
+  <div class="danger"><strong>Anti-pattern:</strong> “Chặn ICMP cho an toàn.” Với IPv6, hãy lọc theo loại/message và vị trí mạng, không blanket deny.</div>
+  <h3>6.3 MTU tối thiểu</h3>
+  <p>IPv6 yêu cầu link hỗ trợ MTU tối thiểu 1280 byte. Nếu đường đi có MTU nhỏ hơn packet, router gửi ICMPv6 Packet Too Big để nguồn hạ kích thước.</p>
+  <pre><code># Linux - ping IPv6 và kiểm tra path
+ping -6 2001:db8:20::10
+tracepath6 2001:db8:20::10
+traceroute -6 2001:db8:20::10
+
+# Windows
+ping -6 2001:db8:20::10
+tracert -6 2001:db8:20::10</code></pre>
+</section>
+
+<section id="c7" class="chapter" data-title="neighbor discovery NDP RS RA NS NA redirect DAD solicited node multicast ARP replacement">
+  <div class="chapter-head"><div class="chapter-num">7</div><div><h2>Neighbor Discovery (NDP) & Duplicate Address Detection</h2><p class="lead">Đây là “trái tim” của IPv6 trên một LAN.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c7"> Đã học</label></div>
+  <h3>7.1 NDP thay thế những gì?</h3>
+  <p>NDP (Neighbor Discovery Protocol) dùng ICMPv6 để thực hiện nhiều việc mà IPv4 dùng ARP, Router Discovery và Redirect riêng lẻ.</p>
+  <table><thead><tr><th>Message</th><th>Type</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>Router Solicitation (RS)</td><td>133</td><td>Host hỏi “có router nào không?”</td></tr><tr><td>Router Advertisement (RA)</td><td>134</td><td>Router quảng bá prefix, default route và flags.</td></tr><tr><td>Neighbor Solicitation (NS)</td><td>135</td><td>Tìm layer-2 address của neighbor hoặc DAD.</td></tr><tr><td>Neighbor Advertisement (NA)</td><td>136</td><td>Trả lời NS / cập nhật neighbor.</td></tr><tr><td>Redirect</td><td>137</td><td>Router gợi ý next-hop tốt hơn trên cùng link.</td></tr></tbody></table>
+  <h3>7.2 Luồng tìm MAC tương đương ARP</h3>
+  <div class="diagram"><pre>Host A                                  Host B
+2001:db8:1::10                          2001:db8:1::20
+   |                                        |
+   |-- NS tới solicited-node multicast ---->|
+   |   "Ai đang dùng 2001:db8:1::20?"       |
+   |<------------- NA ----------------------|
+   |   "Tôi đây, MAC là xx:xx:..."          |
+   |                                        |
+   +---------- giao tiếp unicast -----------></pre></div>
+  <h3>7.3 DAD</h3>
+  <p>Trước khi một địa chỉ trở thành usable, node có thể chạy Duplicate Address Detection: gửi Neighbor Solicitation với nguồn unspecified để kiểm tra có node khác đã dùng địa chỉ đó không.</p>
+  <pre><code># Linux: xem neighbor cache
+ip -6 neigh
+
+# Windows
+netsh interface ipv6 show neighbors
+# hoặc
+Get-NetNeighbor -AddressFamily IPv6</code></pre>
+  <div class="tip"><strong>Wireshark filter:</strong> <code>icmpv6.type == 133 || icmpv6.type == 134 || icmpv6.type == 135 || icmpv6.type == 136</code></div>
+</section>
+
+<section id="c8" class="chapter" data-title="SLAAC Router Advertisement DHCPv6 stateful stateless M O A L flags DNS RDNSS default gateway">
+  <div class="chapter-head"><div class="chapter-num">8</div><div><h2>SLAAC, RA, DHCPv6 & DNS</h2><p class="lead">Hiểu cách host có địa chỉ, default route và DNS trong IPv6.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c8"> Đã học</label></div>
+  <h3>8.1 SLAAC</h3>
+  <p>Với Stateless Address Autoconfiguration, host nhận prefix từ RA rồi tự tạo interface identifier. Modern OS thường dùng stable/private IID thay vì lấy MAC theo EUI-64 một cách trực tiếp.</p>
+  <div class="diagram"><pre>Host mới vào LAN
+  1) Tạo link-local fe80::...
+  2) DAD link-local
+  3) Gửi RS (tùy tình huống)
+  4) Router gửi RA: prefix 2001:db8:10::/64 + flags
+  5) Host tạo GUA, chạy DAD
+  6) Cài default route dựa trên RA
+  7) Học DNS qua RA-RDNSS và/hoặc DHCPv6</pre></div>
+  <h3>8.2 Các flag quan trọng</h3>
+  <table><thead><tr><th>Flag</th><th>Nằm ở đâu</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>A (Autonomous)</td><td>Prefix Information Option</td><td>Prefix được dùng để SLAAC.</td></tr><tr><td>L (On-link)</td><td>Prefix Information Option</td><td>Prefix được coi là on-link.</td></tr><tr><td>M (Managed)</td><td>RA</td><td>Host nên dùng DHCPv6 để lấy address.</td></tr><tr><td>O (Other)</td><td>RA</td><td>Host dùng DHCPv6 cho thông tin khác như DNS.</td></tr></tbody></table>
+  <h3>8.3 Ba mô hình phổ biến</h3>
+  <div class="grid3"><div class="card"><h4>SLAAC-only</h4><p>RA cung cấp prefix/default route; DNS có thể qua RDNSS trong RA.</p></div><div class="card"><h4>SLAAC + Stateless DHCPv6</h4><p>Địa chỉ do SLAAC; DHCPv6 cấp các option bổ sung.</p></div><div class="card"><h4>Stateful DHCPv6</h4><p>DHCPv6 cấp address; RA vẫn rất quan trọng, đặc biệt để host học default router.</p></div></div>
+  <div class="note"><strong>Điểm dễ nhầm:</strong> DHCPv6 truyền thống không thay thế RA cho default gateway. Host học default router từ Router Advertisement.</div>
+  <h3>8.4 Privacy/temporary address</h3>
+  <p>Host có thể đồng thời có stable address và temporary address. Temporary address thường được ưu tiên cho kết nối outbound để giảm khả năng correlation dài hạn.</p>
+</section>
+
+<section id="c9" class="chapter" data-title="routing static route OSPFv3 BGP IS-IS EIGRP summarization default route Cisco">
+  <div class="chapter-head"><div class="chapter-num">9</div><div><h2>Routing IPv6</h2><p class="lead">Static route, IGP và BGP về nguyên lý không xa IPv4, nhưng address-family và link-local làm thay đổi vận hành.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c9"> Đã học</label></div>
+  <h3>9.1 Static route</h3>
+  <pre><code>! Cisco IOS/IOS XE - ví dụ minh họa
+ipv6 unicast-routing
+ipv6 route 2001:db8:20::/64 2001:db8:12::2
+ipv6 route ::/0 2001:db8:12::1</code></pre>
+  <p>Nếu next-hop dùng link-local, nhiều nền tảng yêu cầu chỉ rõ outgoing interface vì link-local không unique toàn router.</p>
+  <h3>9.2 Dynamic routing</h3>
+  <table><thead><tr><th>Protocol</th><th>IPv6</th><th>Ghi chú</th></tr></thead><tbody><tr><td>OSPF</td><td>OSPFv3</td><td>Thiết kế cho IPv6; nhiều implementation hiện hỗ trợ nhiều address-family.</td></tr><tr><td>IS-IS</td><td>Multi-topology hoặc single topology</td><td>Không chạy trực tiếp trên IP nên mở rộng IPv6 khá tự nhiên.</td></tr><tr><td>BGP</td><td>MP-BGP address-family IPv6 unicast</td><td>Dùng cho Internet/large enterprise/EVPN underlay tùy thiết kế.</td></tr><tr><td>EIGRP</td><td>Tùy nền tảng/vendor</td><td>Thường gặp trong Cisco estate.</td></tr></tbody></table>
+  <h3>9.3 OSPFv3 - tư duy</h3>
+  <ul><li>Adjacency giữa router trên link có thể sử dụng link-local.</li><li>Router ID vẫn là số 32-bit dạng dotted decimal, không nhất thiết là IPv4 address thật.</li><li>Cú pháp phụ thuộc version/nền tảng; hãy kiểm tra tài liệu đúng IOS XE/NX-OS/JunOS đang dùng.</li></ul>
+  <h3>9.4 Summarization</h3>
+  <div class="diagram"><pre>Site A nhận 2001:db8:1000::/48
+ ├─ VLAN10 2001:db8:1000:10::/64
+ ├─ VLAN20 2001:db8:1000:20::/64
+ └─ VLAN30 2001:db8:1000:30::/64
+
+Core/WAN chỉ cần thấy: 2001:db8:1000::/48</pre></div>
+  <div class="tip">Quy hoạch địa chỉ tốt giúp routing đơn giản. IPv6 rất rộng, nhưng route table vẫn là tài nguyên cần quản trị.</div>
+</section>
+
+<section id="c10" class="chapter" data-title="DNS AAAA PTR ip6.arpa Happy Eyeballs dual stack application source address selection">
+  <div class="chapter-head"><div class="chapter-num">10</div><div><h2>DNS & ứng dụng trong môi trường Dual-Stack</h2><p class="lead">Một hệ thống “có IPv6” chưa chắc ứng dụng đã dùng IPv6 đúng.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c10"> Đã học</label></div>
+  <h3>10.1 Record AAAA</h3>
+  <pre><code>www.example.net.  300 IN AAAA 2001:db8:100::80</code></pre>
+  <p>IPv4 dùng A record, IPv6 dùng AAAA record. Reverse DNS IPv6 dùng cây <code>ip6.arpa</code> theo nibble.</p>
+  <h3>10.2 Dual-stack selection</h3>
+  <p>Host có thể nhận cả A và AAAA. Hệ điều hành/app áp dụng address selection và cơ chế tương tự Happy Eyeballs để tránh việc IPv6 lỗi làm người dùng phải chờ lâu trước khi fallback IPv4.</p>
+  <h3>10.3 Kiểm tra DNS</h3>
+  <pre><code># Linux/macOS
+nslookup -type=AAAA example.com
+dig AAAA example.com
+
+# Windows PowerShell
+Resolve-DnsName example.com -Type AAAA
+
+# curl bắt buộc theo family
+curl -6 https://example.com/
+curl -4 https://example.com/</code></pre>
+  <div class="warning">Nếu publish AAAA nhưng đường IPv6/firewall/load balancer chưa hoàn chỉnh, người dùng dual-stack có thể gặp lỗi dù IPv4 vẫn tốt.</div>
+</section>
+
+<section id="c11" class="chapter" data-title="transition dual stack NAT64 DNS64 464XLAT NPTv6 tunnels 6to4 Teredo translation">
+  <div class="chapter-head"><div class="chapter-num">11</div><div><h2>Chuyển đổi IPv4 ↔ IPv6</h2><p class="lead">Không có một chiến lược duy nhất; chọn theo mục tiêu, ứng dụng legacy và khả năng ISP.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c11"> Đã học</label></div>
+  <h3>11.1 Ba nhóm giải pháp</h3>
+  <table><thead><tr><th>Nhóm</th><th>Ví dụ</th><th>Khi dùng</th></tr></thead><tbody><tr><td>Dual-stack</td><td>IPv4 + IPv6 song song</td><td>Dễ hiểu, tương thích rộng; tốn công vận hành hai stack.</td></tr><tr><td>Translation</td><td>NAT64 + DNS64, 464XLAT</td><td>IPv6-only client cần truy cập IPv4 service.</td></tr><tr><td>Tunneling</td><td>IPv6-in-IPv4 / GRE/IPsec tùy thiết kế</td><td>Kết nối các “island” khi underlay chưa native IPv6.</td></tr></tbody></table>
+  <h3>11.2 NAT64 + DNS64</h3>
+  <div class="diagram"><pre>IPv6-only Client
+2001:db8:10::50
+      |
+      | hỏi AAAA legacy.example
+      v
+    DNS64 ---- tạo synthetic AAAA từ A record
+      |
+      v
+NAT64 Gateway ---- dịch IPv6 <-> IPv4 ---- IPv4-only Server 192.0.2.50
+
+Well-known translation prefix thường thấy: 64:ff9b::/96</pre></div>
+  <h3>11.3 464XLAT</h3>
+  <p>464XLAT kết hợp client-side translator (CLAT) và provider-side translator (PLAT/NAT64), hữu ích khi ứng dụng vẫn tạo IPv4 socket nhưng mạng access là IPv6-only.</p>
+  <h3>11.4 Công nghệ legacy</h3>
+  <p>6to4 và Teredo mang tính lịch sử/deprecated cho thiết kế mới. Không nên coi chúng là hướng triển khai enterprise hiện đại.</p>
+  <h3>11.5 NPTv6 và NAT66</h3>
+  <p>Network Prefix Translation (NPTv6) có thể dùng trong một số trường hợp đổi prefix mà vẫn giữ phần host, nhưng không nên mặc định áp tư duy “private + NAT” của IPv4 sang IPv6. Ưu tiên addressing/routing/firewall rõ ràng.</p>
+</section>
+
+<section id="c12" class="chapter" data-title="security RA Guard DHCPv6 Guard rogue RA NDP spoofing ACL firewall IPsec extension header scan privacy">
+  <div class="chapter-head"><div class="chapter-num">12</div><div><h2>Bảo mật IPv6</h2><p class="lead">IPv6 mở thêm bề mặt vận hành; bảo mật cần bắt đầu ở first hop và policy parity với IPv4.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c12"> Đã học</label></div>
+  <h3>12.1 Các rủi ro thường gặp</h3>
+  <div class="grid2"><div class="card"><h4>Rogue RA</h4><p>Thiết bị giả gửi RA có thể tự quảng bá mình thành router/default gateway.</p></div><div class="card"><h4>NDP spoofing / cache poisoning</h4><p>Tương tự nhóm rủi ro ARP spoofing nhưng dựa trên NS/NA.</p></div><div class="card"><h4>IPv6 bị “bỏ quên”</h4><p>Firewall rule/monitoring chỉ kiểm IPv4 trong khi OS vẫn bật IPv6.</p></div><div class="card"><h4>Extension header evasion</h4><p>Thiết bị bảo mật cũ có thể parse chain extension headers không đầy đủ.</p></div></div>
+  <h3>12.2 First-Hop Security</h3>
+  <ul><li><strong>RA Guard:</strong> chỉ cho phép RA trên port hướng router hợp lệ.</li><li><strong>DHCPv6 Guard:</strong> chỉ cho DHCPv6 server/reply từ port tin cậy.</li><li><strong>IPv6 snooping / device tracking / ND inspection:</strong> tên tính năng tùy vendor, giúp binding host và giảm spoofing.</li><li><strong>Port security / 802.1X:</strong> vẫn có giá trị như IPv4.</li></ul>
+  <h3>12.3 Firewall checklist</h3>
+  <ul><li>Policy IPv6 tương đương policy IPv4 cho server zone/DMZ/user zone.</li><li>Cho phép ICMPv6 cần thiết; đừng chặn toàn bộ.</li><li>Kiểm soát inbound GUA dù host “không có NAT”.</li><li>Log cả IPv6 source/destination và parse đúng extension headers.</li><li>Đảm bảo IDS/IPS, SIEM, NDR, vulnerability scanner và asset inventory đều hiểu IPv6.</li></ul>
+  <h3>12.4 Privacy & logging</h3>
+  <p>Temporary addresses giúp privacy phía client nhưng làm correlation/logging phức tạp hơn. Enterprise cần kết hợp DHCP logs, ND/neighbor telemetry, NAC/802.1X, switch port mapping và endpoint identity thay vì chỉ dựa vào một địa chỉ IP cố định.</p>
+  <div class="danger"><strong>Đừng vô hiệu IPv6 chỉ để “giảm rủi ro”</strong> nếu hệ điều hành/ứng dụng phụ thuộc vào nó. Cách tốt hơn là quản trị IPv6 chủ động: policy, monitoring, first-hop security và inventory.</div>
+</section>
+
+<section id="c13" class="chapter" data-title="cấu hình Windows Linux Cisco ip addr netsh powershell ipv6 unicast-routing interface address static route">
+  <div class="chapter-head"><div class="chapter-num">13</div><div><h2>Cấu hình Windows, Linux & Cisco</h2><p class="lead">Các lệnh thực dụng để xem, đặt địa chỉ và kiểm tra routing.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c13"> Đã học</label></div>
+  <h3>13.1 Windows PowerShell</h3>
+  <pre><code>Get-NetIPConfiguration
+Get-NetIPAddress -AddressFamily IPv6
+Get-NetRoute -AddressFamily IPv6
+Get-NetNeighbor -AddressFamily IPv6
+
+# Ví dụ cấu hình tĩnh - thay InterfaceAlias cho đúng máy
+New-NetIPAddress -InterfaceAlias "Ethernet" \
+  -IPAddress 2001:db8:10::50 -PrefixLength 64 \
+  -DefaultGateway 2001:db8:10::1
+
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet" \
+  -ServerAddresses 2001:db8:53::53</code></pre>
+  <h3>13.2 Linux iproute2</h3>
+  <pre><code>ip -6 addr
+ip -6 route
+ip -6 neigh
+
+sudo ip -6 addr add 2001:db8:10::60/64 dev eth0
+sudo ip -6 route add default via 2001:db8:10::1 dev eth0
+
+ping -6 2001:db8:10::1
+ping -6 fe80::1%eth0</code></pre>
+  <h3>13.3 Cisco IOS/IOS XE - cấu hình cơ bản</h3>
+  <pre><code>conf t
+ ipv6 unicast-routing
+ interface GigabitEthernet0/0
+  ipv6 address 2001:db8:10::1/64
+  ipv6 enable
+  no shutdown
+ exit
+end
+
+show ipv6 interface brief
+show ipv6 interface GigabitEthernet0/0
+show ipv6 neighbors
+show ipv6 route</code></pre>
+  <div class="note">Cú pháp routing protocol/first-hop security thay đổi theo platform và release (IOS XE, NX-OS, Catalyst, Junos...). Khi áp vào production, đối chiếu command reference đúng version.</div>
+</section>
+
+<section id="c14" class="chapter" data-title="troubleshooting ping traceroute DNS route neighbor RA Wireshark packet capture PMTU firewall checklist">
+  <div class="chapter-head"><div class="chapter-num">14</div><div><h2>Troubleshooting IPv6 có phương pháp</h2><p class="lead">Đi từ local stack → link → gateway → routing → DNS/app → security.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c14"> Đã học</label></div>
+  <h3>14.1 Quy trình 8 bước</h3>
+  <ol class="steps"><li>Xác nhận interface up và IPv6 enabled.</li><li>Kiểm tra link-local có tồn tại.</li><li>Kiểm tra GUA/ULA và prefix length.</li><li>Kiểm tra RA/default route.</li><li>Kiểm tra neighbor cache/NDP.</li><li>Ping next-hop rồi ping remote IPv6.</li><li>Kiểm tra DNS AAAA và application family.</li><li>Kiểm tra firewall/ACL/PMTU và packet capture.</li></ol>
+  <h3>14.2 Ma trận triệu chứng</h3>
+  <table><thead><tr><th>Triệu chứng</th><th>Nghi ngờ</th><th>Kiểm tra</th></tr></thead><tbody>
+  <tr><td>Chỉ có <code>fe80::</code></td><td>Không nhận RA / prefix</td><td>Capture ICMPv6 type 134, kiểm tra router RA.</td></tr>
+  <tr><td>Có GUA nhưng không có default route</td><td>RA lỗi/Router Lifetime = 0/policy</td><td><code>ip -6 route</code>, Wireshark RA.</td></tr>
+  <tr><td>Ping gateway được, Internet IPv6 không được</td><td>Upstream route/default route/firewall</td><td>Traceroute, router route table, ISP.</td></tr>
+  <tr><td>Ping IP được, tên miền không được</td><td>DNS</td><td><code>dig AAAA</code>, DNS server reachability.</td></tr>
+  <tr><td>Kết nối nhỏ được, tải lớn treo</td><td>PMTUD/ICMPv6 Packet Too Big bị chặn</td><td>Capture type 2, kiểm tra tunnel MTU/firewall.</td></tr>
+  <tr><td>Một số app ưu tiên IPv6 rồi timeout</td><td>AAAA publish nhưng IPv6 path lỗi</td><td><code>curl -6</code> vs <code>curl -4</code>, DNS/ACL/LB.</td></tr>
+  </tbody></table>
+  <h3>14.3 Wireshark filters hữu ích</h3>
+  <pre><code>ipv6
+icmpv6
+icmpv6.type == 134        # Router Advertisement
+icmpv6.type == 135        # Neighbor Solicitation
+icmpv6.type == 136        # Neighbor Advertisement
+icmpv6.type == 2          # Packet Too Big
+dhcpv6
+tcp && ipv6</code></pre>
+  <h3>14.4 Đọc route đúng</h3>
+  <p>Đừng chỉ nhìn “có default route”. Hãy xem source address được chọn, interface, metric, policy routing/VRF và return path. IPv6 multihoming có thể lộ lỗi source-address selection rõ hơn IPv4/NAT.</p>
+</section>
+
+<section id="c15" class="chapter" data-title="enterprise design migration IPAM VLAN DHCPv6 DNS security monitoring rollout dual stack IPv6-only">
+  <div class="chapter-head"><div class="chapter-num">15</div><div><h2>Thiết kế IPv6 cho doanh nghiệp</h2><p class="lead">Một blueprint từ address plan đến rollout, security và vận hành.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c15"> Đã học</label></div>
+  <h3>15.1 Kiến trúc tham khảo</h3>
+  <div class="diagram"><pre>                         Internet IPv4 + IPv6
+                                |
+                         [Edge Routers/BGP]
+                                |
+                      [NGFW Dual-Stack / HA]
+                                |
+                    +-----------+-----------+
+                    |                       |
+                  [DMZ]                   [Core]
+                    |                       |
+         Web/DNS/LB dual-stack       +------+------+
+                                    |             |
+                                 [Campus]       [DC]
+                                  /   \           |
+                              Users  IoT      App/DB/VM
+
+Policy: IPv4 và IPv6 phải có security parity + logging parity.</pre></div>
+  <h3>15.2 Quy trình triển khai</h3>
+  <ol class="steps"><li>Inventory thiết bị/phần mềm có hỗ trợ IPv6 thật sự không: firewall, switch, WLC, load balancer, DNS, monitoring, SIEM, VPN.</li><li>Nhận prefix từ ISP/RIR; xây address plan phân cấp theo site/function.</li><li>Chuẩn hóa IPAM, DNS AAAA/PTR, DHCPv6/SLAAC policy.</li><li>Bật IPv6 core/transport trước, đảm bảo IGP/BGP và ACL.</li><li>Pilot một VLAN user và một service ít rủi ro.</li><li>Đo telemetry: latency, packet loss, route, DNS, security logs.</li><li>Mở rộng dual-stack theo wave.</li><li>Đánh giá workload đủ điều kiện IPv6-only + NAT64/DNS64.</li></ol>
+  <h3>15.3 Address plan mẫu</h3>
+  <table><thead><tr><th>Khối</th><th>Mục đích</th><th>Ví dụ</th></tr></thead><tbody><tr><td><code>2001:db8:1000::/48</code></td><td>Site HQ</td><td>Chia VLAN theo hextet thứ 4</td></tr><tr><td><code>2001:db8:1100::/48</code></td><td>Site DR</td><td>Tách biệt, dễ summarize</td></tr><tr><td><code>2001:db8:1200::/48</code></td><td>Branch group</td><td>Có thể chia tiếp theo site</td></tr><tr><td><code>fdxx:...::/48</code></td><td>ULA nếu có use case nội bộ</td><td>Global ID ngẫu nhiên</td></tr></tbody></table>
+  <h3>15.4 Checklist trước production</h3>
+  <ul><li>Routing: prefix filter, bogon, max-prefix, route summarization.</li><li>Security: NGFW, RA/DHCPv6 guard, ACL, IDS/IPS, VPN.</li><li>Services: DNS, NTP, PKI, AD/LDAP, monitoring, backup, syslog.</li><li>Observability: NetFlow/IPFIX/telemetry hỗ trợ IPv6; log parser/SIEM field đủ 128 bit.</li><li>HA/DR: cả primary và standby path có IPv6, không chỉ path “bình thường”.</li><li>Runbook: troubleshooting IPv6, rollback và contact ISP.</li></ul>
+</section>
+
+<section id="c16" class="chapter" data-title="lab thực hành packet tracer linux namespace wireshark SLAAC routing NAT64">
+  <div class="chapter-head"><div class="chapter-num">16</div><div><h2>Bộ LAB thực hành</h2><p class="lead">Học IPv6 nhanh nhất là nhìn packet và tự làm hỏng rồi sửa.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c16"> Đã học</label></div>
+
+  <div class="lab"><div class="lab-title">LAB 1 — Đọc, rút gọn và subnet IPv6</div><p><strong>Mục tiêu:</strong> thành thạo notation.</p><ol><li>Mở rộng <code>2001:db8:10::123/64</code>.</li><li>Rút gọn <code>fd12:3456:789a:0000:0000:0000:0000:0001</code>.</li><li>Cho <code>2001:db8:1000::/48</code>, tạo 10 subnet /64 cho VLAN 10–100.</li><li>Xác định network prefix của <code>2001:db8:1000:20:abcd::5/64</code>.</li></ol></div>
+
+  <div class="lab"><div class="lab-title">LAB 2 — Hai host Linux cùng subnet</div><p><strong>Mục tiêu:</strong> quan sát NDP và neighbor cache.</p>
+  <pre><code># Host A
+sudo ip -6 addr add 2001:db8:1::10/64 dev eth0
+
+# Host B
+sudo ip -6 addr add 2001:db8:1::20/64 dev eth0
+
+# A
+ping -6 2001:db8:1::20
+ip -6 neigh</code></pre><p>Capture Wireshark và tìm NS/NA trước ICMPv6 Echo.</p></div>
+
+  <div class="lab"><div class="lab-title">LAB 3 — Static routing qua 2 router</div>
+  <div class="diagram"><pre>PC1 --- R1 -------- R2 --- PC2
+ /64    P2P /127           /64
+
+LAN1 2001:db8:10::/64
+R1-R2 2001:db8:12::/127
+LAN2 2001:db8:20::/64</pre></div>
+  <p>Cấu hình địa chỉ, bật forwarding/unicast-routing, thêm static route hai chiều, rồi ping từ PC1 sang PC2. Sau đó xóa một return route để thấy lỗi asymmetric/no return path.</p></div>
+
+  <div class="lab"><div class="lab-title">LAB 4 — SLAAC và Router Advertisement</div><ol><li>Bật RA trên router cho <code>2001:db8:30::/64</code>.</li><li>Đặt client về autoconfiguration.</li><li>Quan sát client có link-local, GUA và default route.</li><li>Wireshark filter <code>icmpv6.type == 134</code>.</li><li>Tắt RA rồi renew/reconnect để quan sát khác biệt.</li></ol></div>
+
+  <div class="lab"><div class="lab-title">LAB 5 — Stateful/Stateless DHCPv6</div><ol><li>Case A: SLAAC-only.</li><li>Case B: SLAAC + O flag + DHCPv6 DNS.</li><li>Case C: M flag + DHCPv6 address assignment.</li><li>So sánh route table và DNS trong từng case.</li><li>Chứng minh default gateway vẫn học từ RA.</li></ol></div>
+
+  <div class="lab"><div class="lab-title">LAB 6 — OSPFv3</div><p>Dựng 3 router hình tam giác, mỗi router có loopback /128. Chạy OSPFv3, xác nhận adjacency, route IPv6, rồi shutdown một link để quan sát convergence. Sau đó summarize prefix ở biên area nếu platform hỗ trợ mô hình lab.</p></div>
+
+  <div class="lab"><div class="lab-title">LAB 7 — DNS AAAA + Web Dual-Stack</div><ol><li>Dựng Nginx/Apache listen IPv4 + IPv6.</li><li>Tạo A và AAAA trong DNS lab.</li><li>Test <code>curl -4</code> và <code>curl -6</code>.</li><li>Cố tình block TCP/443 IPv6 để thấy AAAA “đúng DNS nhưng sai dịch vụ”.</li></ol></div>
+
+  <div class="lab"><div class="lab-title">LAB 8 — PMTU black-hole</div><p>Tạo tunnel hoặc link có MTU nhỏ hơn, chặn ICMPv6 Packet Too Big, truyền dữ liệu lớn và quan sát hiện tượng treo. Sau đó cho phép ICMPv6 type 2 để chứng minh PMTUD hoạt động.</p></div>
+
+  <div class="lab"><div class="lab-title">LAB 9 — Rogue RA & RA Guard</div><p>Trong môi trường lab cô lập, cho một host phát RA giả rồi quan sát default route client thay đổi. Sau đó bật RA Guard trên switch lab để chặn RA từ access port. <strong>Không thử trên mạng production.</strong></p></div>
+
+  <div class="lab"><div class="lab-title">LAB 10 — NAT64/DNS64 khái niệm</div><p>Dựng IPv6-only client, DNS64 và NAT64 gateway bằng nền tảng lab bạn quen dùng. Truy cập IPv4-only server bằng tên DNS, capture synthetic AAAA và translation flow. Nếu chưa có môi trường NAT64, có thể dừng ở mức phân tích packet/case study.</p></div>
+</section>
+
+<section id="c17" class="chapter" data-title="quiz kiểm tra kiến thức câu hỏi">
+  <div class="chapter-head"><div class="chapter-num">17</div><div><h2>Quiz tổng hợp</h2><p class="lead">Tự kiểm tra trước khi chuyển sang thiết kế/lab nâng cao.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c17"> Đã học</label></div>
+  <div class="quiz" data-answer="b"><strong>1. Prefix nào là link-local?</strong><label><input type="radio" name="q1" value="a"> 2000::/3</label><label><input type="radio" name="q1" value="b"> fe80::/10</label><label><input type="radio" name="q1" value="c"> ff00::/8</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="c"><strong>2. Message nào host dùng để tìm router?</strong><label><input type="radio" name="q2" value="a"> NA</label><label><input type="radio" name="q2" value="b"> NS</label><label><input type="radio" name="q2" value="c"> RS</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="b"><strong>3. DHCPv6 stateful có tự cấp default gateway theo cách truyền thống không?</strong><label><input type="radio" name="q3" value="a"> Có</label><label><input type="radio" name="q3" value="b"> Không, default router thường học từ RA</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="a"><strong>4. IPv6 router có fragment packet transit không?</strong><label><input type="radio" name="q4" value="a"> Không</label><label><input type="radio" name="q4" value="b"> Có, như IPv4</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="c"><strong>5. Kích thước subnet thông dụng cho LAN IPv6?</strong><label><input type="radio" name="q5" value="a"> /120</label><label><input type="radio" name="q5" value="b"> /96</label><label><input type="radio" name="q5" value="c"> /64</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="b"><strong>6. Vì sao không nên block toàn bộ ICMPv6?</strong><label><input type="radio" name="q6" value="a"> Vì ping sẽ chậm</label><label><input type="radio" name="q6" value="b"> Vì NDP và PMTUD phụ thuộc ICMPv6</label><label><input type="radio" name="q6" value="c"> Vì DHCPv6 dùng ICMPv6</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="a"><strong>7. Record DNS nào ánh xạ hostname → IPv6?</strong><label><input type="radio" name="q7" value="a"> AAAA</label><label><input type="radio" name="q7" value="b"> A6</label><label><input type="radio" name="q7" value="c"> PTR</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+  <div class="quiz" data-answer="c"><strong>8. Prefix 2001:db8::/32 dùng cho?</strong><label><input type="radio" name="q8" value="a"> Link-local</label><label><input type="radio" name="q8" value="b"> ULA production</label><label><input type="radio" name="q8" value="c"> Documentation/lab</label><button onclick="grade(this)">Kiểm tra</button><div class="quiz-result"></div></div>
+</section>
+
+<section id="c18" class="chapter" data-title="cheat sheet lệnh prefix ICMPv6 quick reference">
+  <div class="chapter-head"><div class="chapter-num">18</div><div><h2>IPv6 Cheat Sheet</h2><p class="lead">Một trang để tra nhanh khi lab hoặc xử lý sự cố.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="c18"> Đã học</label></div>
+  <div class="grid2"><div class="card"><h4>Prefix phải nhớ</h4><p><code>2000::/3</code> GUA</p><p><code>fe80::/10</code> link-local</p><p><code>fc00::/7</code> ULA</p><p><code>ff00::/8</code> multicast</p><p><code>2001:db8::/32</code> documentation</p><p><code>::1/128</code> loopback</p><p><code>::/128</code> unspecified</p></div>
+  <div class="card"><h4>NDP / ICMPv6</h4><p><code>133</code> RS</p><p><code>134</code> RA</p><p><code>135</code> NS</p><p><code>136</code> NA</p><p><code>137</code> Redirect</p><p><code>128/129</code> Echo request/reply</p><p><code>2</code> Packet Too Big</p></div></div>
+  <h3>Lệnh nhanh</h3>
+  <table><thead><tr><th>Mục tiêu</th><th>Linux</th><th>Windows</th><th>Cisco</th></tr></thead><tbody>
+  <tr><td>Địa chỉ</td><td><code>ip -6 addr</code></td><td><code>Get-NetIPAddress -AddressFamily IPv6</code></td><td><code>show ipv6 interface brief</code></td></tr>
+  <tr><td>Route</td><td><code>ip -6 route</code></td><td><code>Get-NetRoute -AddressFamily IPv6</code></td><td><code>show ipv6 route</code></td></tr>
+  <tr><td>Neighbor</td><td><code>ip -6 neigh</code></td><td><code>Get-NetNeighbor -AddressFamily IPv6</code></td><td><code>show ipv6 neighbors</code></td></tr>
+  <tr><td>Ping</td><td><code>ping -6 addr</code></td><td><code>ping -6 addr</code></td><td><code>ping ipv6 addr</code></td></tr>
+  <tr><td>Traceroute</td><td><code>traceroute -6 addr</code></td><td><code>tracert -6 addr</code></td><td><code>traceroute ipv6 addr</code></td></tr>
+  </tbody></table>
+  <h3>10 nguyên tắc vàng</h3>
+  <ol><li>Hầu hết LAN dùng /64.</li><li>Đừng block toàn bộ ICMPv6.</li><li>Luôn kiểm tra link-local trước.</li><li>Default router đến từ RA.</li><li>DHCPv6 và SLAAC có thể cùng tồn tại.</li><li>Không có broadcast; dùng multicast.</li><li>Router không fragment packet transit.</li><li>DNS AAAA có thể làm lộ lỗi IPv6 trước người dùng.</li><li>IPv6 firewall policy phải ngang mức IPv4.</li><li>Address plan phân cấp giúp route summarization và vận hành dễ hơn.</li></ol>
+</section>
+
+<section id="refs" class="chapter" data-title="RFC IETF reference tài liệu chuẩn 8200 4291 4861 4862 8415">
+  <div class="chapter-head"><div class="chapter-num">19</div><div><h2>RFC & tài liệu chuẩn nên đọc</h2><p class="lead">Danh sách tham chiếu chính thống để đào sâu sau giáo trình.</p></div><label class="done-label"><input type="checkbox" class="done" data-id="refs"> Đã học</label></div>
+  <ul class="ref-list">
+    <li><a href="https://www.rfc-editor.org/info/rfc8200" target="_blank" rel="noopener">RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc4291" target="_blank" rel="noopener">RFC 4291 — IP Version 6 Addressing Architecture</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc5952" target="_blank" rel="noopener">RFC 5952 — A Recommendation for IPv6 Address Text Representation</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc4443" target="_blank" rel="noopener">RFC 4443 — ICMPv6</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc4861" target="_blank" rel="noopener">RFC 4861 — Neighbor Discovery for IPv6</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc4862" target="_blank" rel="noopener">RFC 4862 — IPv6 Stateless Address Autoconfiguration</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc8415" target="_blank" rel="noopener">RFC 8415 — DHCPv6</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc8106" target="_blank" rel="noopener">RFC 8106 — IPv6 Router Advertisement Options for DNS Configuration</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc8201" target="_blank" rel="noopener">RFC 8201 — Path MTU Discovery for IPv6</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc6724" target="_blank" rel="noopener">RFC 6724 — Default Address Selection for IPv6</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc8981" target="_blank" rel="noopener">RFC 8981 — Temporary Address Extensions for SLAAC</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc4193" target="_blank" rel="noopener">RFC 4193 — Unique Local IPv6 Unicast Addresses</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc6164" target="_blank" rel="noopener">RFC 6164 — /127 Prefixes on Inter-Router Links</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc6177" target="_blank" rel="noopener">RFC 6177 — IPv6 Address Assignment to End Sites</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc6146" target="_blank" rel="noopener">RFC 6146 — Stateful NAT64</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc6147" target="_blank" rel="noopener">RFC 6147 — DNS64</a></li>
+    <li><a href="https://www.rfc-editor.org/info/rfc6877" target="_blank" rel="noopener">RFC 6877 — 464XLAT</a></li>
+  </ul>
+  <div class="note">Các RFC có thể được cập nhật hoặc được tài liệu mới bổ sung. Khi triển khai production, nên mở trang <strong>RFC Editor info</strong> để xem mục “Updated by / Obsoleted by” của từng RFC.</div>
+</section>
+</main>
+</div>
+<footer>
+  <p><strong>IPv6 Toàn Diện — bản tự học offline.</strong> Ví dụ dùng prefix tài liệu <code>2001:db8::/32</code>, không phải địa chỉ Internet production. Tài liệu tập trung vào hiểu cơ chế và vận hành; cú pháp vendor có thể khác theo platform/release.</p>
+</footer>
+<script>
+const ids=[...document.querySelectorAll('.done')].map(x=>x.dataset.id);
+function loadProgress(){ids.forEach(id=>{const el=document.querySelector(`.done[data-id="${id}"]`);el.checked=localStorage.getItem('ipv6done_'+id)==='1'});updateProgress()}
+function updateProgress(){const done=[...document.querySelectorAll('.done')].filter(x=>x.checked).length;const total=ids.length;document.getElementById('progress').style.width=(done/total*100)+'%';document.getElementById('progressText').textContent=`${done}/${total} chương hoàn thành`}
+document.querySelectorAll('.done').forEach(x=>x.addEventListener('change',()=>{localStorage.setItem('ipv6done_'+x.dataset.id,x.checked?'1':'0');updateProgress()}));
+function resetProgress(){if(confirm('Xóa toàn bộ dấu Đã học?')){ids.forEach(id=>localStorage.removeItem('ipv6done_'+id));loadProgress()}}
+function toggleTheme(){const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('ipv6theme',next)}
+function filterChapters(){const q=document.getElementById('search').value.trim().toLowerCase();document.querySelectorAll('.chapter').forEach(ch=>{const txt=(ch.dataset.title+' '+ch.innerText).toLowerCase();ch.classList.toggle('hidden',q && !txt.includes(q))})}
+function grade(btn){const box=btn.closest('.quiz');const selected=box.querySelector('input:checked');const out=box.querySelector('.quiz-result');if(!selected){out.textContent='Hãy chọn một đáp án.';out.style.color='var(--warn)';return}if(selected.value===box.dataset.answer){out.textContent='✓ Chính xác';out.style.color='var(--ok)'}else{out.textContent='✗ Chưa đúng, xem lại chương liên quan.';out.style.color='var(--danger)'}}
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';b.onclick=async()=>{try{const code=pre.querySelector('code');const txt=code?code.innerText:[...pre.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('').trim();await navigator.clipboard.writeText(txt);b.textContent='Đã copy';setTimeout(()=>b.textContent='Copy',1200)}catch(e){b.textContent='Không copy được'}};pre.appendChild(b)});
+if(localStorage.getItem('ipv6theme')) document.documentElement.dataset.theme=localStorage.getItem('ipv6theme');
+loadProgress();
+</script>
+</body>
+</html>
